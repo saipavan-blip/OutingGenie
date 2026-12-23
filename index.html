@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OutingGenie</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>OutingGenie</h1>
+    <p class="tag">Stop arguing in the group chat. Tell the genie what everyone likes and get 3 plans.</p>
+    <p id="status" role="status">Loading...</p>
+    <button id="share" type="button">Copy group link</button>
+    <ol class="steps">
+      <li>Share the link</li>
+      <li>Add choices</li>
+      <li>Get plans</li>
+      <li>Rate and improve</li>
+    </ol>
+  </header>
+  <main>
+    <form id="form" class="panel">
+      <h2>Your choice</h2>
+      <label>Name <input id="name" required maxlength="30" placeholder="Your name"></label>
+      <label>Budget per person (₹) <input id="budget" type="number" min="0" value="500" required></label>
+      <fieldset id="interests">
+        <legend>What do you feel like doing?</legend>
+      </fieldset>
+      <button>Save my choice</button>
+    </form>
+
+    <section class="panel">
+      <h2>Group members</h2>
+      <ul id="members"></ul>
+      <label>Meeting point <select id="start"></select></label>
+      <button id="generate" type="button">Generate plan</button>
+    </section>
+
+    <div id="plans"></div>
+  </main>
+  <footer>
+    Plans are ranked with Contextual Thompson Sampling. Costs are estimates.<br>
+    Powered by <a href="https://www.geoapify.com/">Geoapify</a>. © OpenStreetMap contributors.
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

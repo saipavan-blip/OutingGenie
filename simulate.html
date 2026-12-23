@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OutingGenie simulation</title>
+<h2>Average reward: Thompson Sampling vs Random</h2>
+<canvas id="c"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script type="module">
+import { sampleBeta } from "./rl.js";
+const like = [0.8, 0.2, 0.2, 0.2, 0.2]; // first category is the favourite
+const s = [0,0,0,0,0], f = [0,0,0,0,0];
+let ts = 0, rnd = 0;
+const a = [], b = [];
+for (let i = 1; i <= 500; i++) {
+  const scores = s.map((x, k) => sampleBeta(x + 1, f[k] + 1));
+  const arm = scores.indexOf(Math.max(...scores));
+  const r = Math.random() < like[arm] ? 1 : 0;
+  r ? s[arm]++ : f[arm]++;
+  ts += r;
+  rnd += Math.random() < like[Math.floor(Math.random() * 5)] ? 1 : 0;
+  a.push(ts / i); b.push(rnd / i);
+}
+new Chart(document.getElementById("c"), {
+  type: "line",
+  data: { labels: a.map((_, i) => i + 1), datasets: [
+    { label: "Thompson Sampling", data: a, pointRadius: 0 },
+    { label: "Random", data: b, pointRadius: 0 }] }
+});
+</script>

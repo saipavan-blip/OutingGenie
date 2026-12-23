@@ -1,0 +1,258 @@
+:root {
+    --night: #171042;
+    --violet: #5b3fd6;
+    --gold: #ffc233;
+    --coral: #ff6b6b;
+    --ink: #1d1838;
+    --mist: #f4f2ff
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    font: 16px/1.55 "Nunito Sans", system-ui, sans-serif;
+    background: var(--mist);
+    color: var(--ink)
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Baloo 2", system-ui, sans-serif;
+    line-height: 1.15;
+    margin: 0 0 12px
+}
+
+header {
+    text-align: center;
+    color: #fff;
+    padding: 48px 16px 96px;
+    background: radial-gradient(circle at 80% 15%, #ffc23355 0 60px, transparent 160px), linear-gradient(160deg, var(--night), var(--violet))
+}
+
+h1 {
+    font-size: clamp(2.6rem, 9vw, 4.5rem);
+    color: var(--gold)
+}
+
+.tag {
+    max-width: 30rem;
+    margin: 0 auto 16px;
+    font-size: 1.1rem
+}
+
+#status {
+    display: inline-block;
+    background: #ffffff1f;
+    border: 1px solid #ffffff55;
+    border-radius: 99px;
+    padding: 6px 18px;
+    margin: 0 8px
+}
+
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+    margin: 24px 0 0;
+    list-style-position: inside
+}
+
+.steps li {
+    background: #ffffff14;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 700
+}
+
+main {
+    max-width: 960px;
+    margin: -56px auto 0;
+    padding: 0 16px;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    align-items: start
+}
+
+.panel {
+    background: #fff;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 18px 40px #17104226
+}
+
+label {
+    display: block;
+    margin: 12px 0;
+    font-weight: 700
+}
+
+input:not([type=checkbox]),
+select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    font: inherit;
+    border: 2px solid #ddd8f7;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink)
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+label:focus-within {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 12px 0
+}
+
+legend {
+    font-weight: 700;
+    margin-bottom: 8px
+}
+
+#interests label {
+    display: inline-block;
+    margin: 0 8px 8px 0;
+    padding: 8px 16px;
+    border: 2px solid #ddd8f7;
+    border-radius: 99px;
+    text-transform: capitalize;
+    cursor: pointer
+}
+
+#interests input {
+    position: absolute;
+    opacity: 0
+}
+
+#interests label:has(input:checked) {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: #fff
+}
+
+button {
+    font: 700 1rem "Nunito Sans", system-ui, sans-serif;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    cursor: pointer;
+    background: var(--violet);
+    color: #fff;
+    transition: transform .15s
+}
+
+button:hover {
+    transform: translateY(-2px)
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default;
+    transform: none
+}
+
+#share,
+#generate {
+    background: var(--gold);
+    color: var(--night)
+}
+
+#generate {
+    width: 100%;
+    font-size: 1.15rem
+}
+
+#members {
+    list-style: none;
+    padding: 0
+}
+
+#members li {
+    background: var(--mist);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px
+}
+
+#members:empty::after {
+    content: "No one yet. Save your choice or share the link.";
+    color: #6b6590
+}
+
+#plans {
+    grid-column: 1/-1;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    counter-reset: plan
+}
+
+.plan {
+    counter-increment: plan;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    padding: 0 20px 20px;
+    box-shadow: 0 12px 30px #17104220
+}
+
+.plan::before {
+    content: "Plan " counter(plan);
+    display: block;
+    margin: 0 -20px 16px;
+    padding: 10px 20px;
+    font: 800 1.2rem "Baloo 2", system-ui;
+    background: var(--night);
+    color: var(--gold);
+    border-bottom: 4px dashed var(--mist)
+}
+
+.plan h3 {
+    font-size: 1.35rem
+}
+
+.plan p {
+    text-transform: capitalize
+}
+
+.plan button {
+    margin-right: 8px
+}
+
+.plan button:last-child {
+    background: var(--coral);
+    color: var(--night)
+}
+
+footer {
+    text-align: center;
+    font-size: .85rem;
+    padding: 32px 16px;
+    color: #5c567d
+}
+
+@media (prefers-reduced-motion:reduce) {
+    button {
+        transition: none
+    }
+
+    button:hover {
+        transform: none
+    }
+}
