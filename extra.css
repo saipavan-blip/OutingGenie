@@ -1,0 +1,6 @@
+[hidden]{display:none!important}
+#map{height:240px;border-radius:12px;z-index:0}
+#results{list-style:none;padding:0}
+#results button{width:100%;text-align:left;margin:0 0 4px;background:var(--mist);color:var(--ink)}
+#final{grid-column:1/-1;white-space:pre-line}
+#lobby,#room{margin-bottom:20px}

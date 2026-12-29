@@ -1,54 +1,52 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OutingGenie</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OutingGenie</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <header>
-    <h1>OutingGenie</h1>
-    <p class="tag">Stop arguing in the group chat. Tell the genie what everyone likes and get 3 plans.</p>
-    <p id="status" role="status">Loading...</p>
-    <button id="share" type="button">Copy group link</button>
-    <ol class="steps">
-      <li>Share the link</li>
-      <li>Add choices</li>
-      <li>Get plans</li>
-      <li>Rate and improve</li>
-    </ol>
-  </header>
-  <main>
-    <form id="form" class="panel">
-      <h2>Your choice</h2>
-      <label>Name <input id="name" required maxlength="30" placeholder="Your name"></label>
+<header><h1>OutingGenie</h1><p id="status" role="status">Loading...</p>
+<button id="login" type="button">Sign in with Google</button></header>
+<main>
+  <div id="lobby" hidden>
+    <section><h2>Create group</h2>
+      <label>Group name <input id="gname" maxlength="30"></label>
+      <label>Last time to join <input id="deadline" type="datetime-local"></label>
+      <button id="create">Create group</button></section>
+    <section><h2>Join group</h2>
+      <label>Code or invite link <input id="code"></label>
+      <button id="join">Join</button></section>
+    <section><h2>My groups</h2><div id="mine"></div></section>
+  </div>
+  <div id="room" hidden>
+    <section><h2 id="title"></h2><p id="timer"></p>
+      <button id="whatsapp">Invite on WhatsApp</button></section>
+    <form id="form"><h2>Your choice</h2>
       <label>Budget per person (₹) <input id="budget" type="number" min="0" value="500" required></label>
-      <fieldset id="interests">
-        <legend>What do you feel like doing?</legend>
-      </fieldset>
-      <button>Save my choice</button>
-    </form>
-
-    <section class="panel">
-      <h2>Group members</h2>
-      <ul id="members"></ul>
-      <label>Meeting point <select id="start"></select></label>
-      <button id="generate" type="button">Generate plan</button>
-    </section>
-
-    <div id="plans"></div>
-  </main>
-  <footer>
-    Plans are ranked with Contextual Thompson Sampling. Costs are estimates.<br>
-    Powered by <a href="https://www.geoapify.com/">Geoapify</a>. © OpenStreetMap contributors.
-  </footer>
-  <script type="module" src="app.js"></script>
+      <label>Free from <input id="from" type="time" value="16:00" required></label>
+      <label>Free until <input id="to" type="time" value="20:00" required></label>
+      <label>Vehicle <select id="vehicle"></select></label>
+      <input id="ownvehicle" placeholder="Type your vehicle" hidden>
+      <fieldset id="interests"><legend>What do you feel like doing?</legend></fieldset>
+      <label>Something else in mind? <input id="custom" maxlength="30" placeholder="bowling, turf, ice cream"></label>
+      <button>Save my choice</button></form>
+    <section><h2 id="count">Members</h2><ul id="members"></ul></section>
+    <section id="organiser"><h2>Meeting point (organiser)</h2>
+      <input id="search" placeholder="Type a place"><div id="results"></div>
+      <div id="map"></div><p id="picked"></p>
+      <button id="suggest">Make 3 plans now</button></section>
+    <section><h2>Plans</h2><div id="plans">Plans appear after the joining time ends.</div></section>
+    <section id="final" hidden><h2>Final plan</h2><p id="finaltext"></p>
+      <button id="sharefinal">Share on WhatsApp</button>
+      <button id="mail">Email members</button>
+      <button id="download">Save to device</button></section>
+  </div>
+</main>
+<footer>Costs are estimates. Powered by Geoapify. © OpenStreetMap contributors.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="app.js"></script>
 </body>
-
 </html>

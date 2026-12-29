@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /groups/{g} {
+      function info() { return get(/databases/$(database)/documents/groups/$(g)).data; }
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update: if signedIn() && resource.data.owner == request.auth.uid;
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow write: if signedIn() && uid == request.auth.uid
+          && request.time.toMillis() < info().deadline;
+      }
+      match /votes/{uid} {
+        allow read: if signedIn();
+        allow write: if signedIn() && uid == request.auth.uid;
+      }
+    }
+    match /users/{uid}/groups/{g} {
+      allow read, write: if signedIn() && uid == request.auth.uid;
+    }
+    match /model/{key} {
+      allow read, write: if signedIn();
+    }
+  }
+}
