@@ -32,7 +32,7 @@ export function groupContext(members) {
   };
 }
 
-export async function recommend(places, members, start, getStats, rejected) {
+export async function recommend(places, members, start, getStats, rejected, getRating) {
   const g = groupContext(members);
   const context = `${g.budget < 400 ? "low" : "high"}_${g.slot}_${mostCommon(g.interests)}`;
   const cache = {}, scored = [];
@@ -45,8 +45,9 @@ export async function recommend(places, members, start, getStats, rejected) {
     cache[key] ??= await getStats(key);
     const { s = 0, f = 0 } = cache[key];
     const happy = members.filter(m => m.interests.includes(p.category)).length;
-    const score = 0.6 * sampleBeta(s + 1, f + 1) + 0.4 * happy / members.length;
-    scored.push({ ...p, key, total, travel, happy, score });
+    const rating = await getRating(p.name);
+    const score = 0.45 * sampleBeta(s + 1, f + 1) + 0.3 * happy / members.length + 0.25 * rating.avg / 5;
+    scored.push({ ...p, key, total, travel, happy, rating, score });
   }
   scored.sort((a, b) => b.score - a.score);
   // prefer different categories in the top 3

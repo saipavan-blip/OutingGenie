@@ -17,3 +17,25 @@ header button{background:#ffc233;color:#171042}
 .plan{border:2px solid #ddd8f7;border-left:8px solid #ffc233;border-radius:14px;padding:12px;margin:10px 0}
 #finaltext,.plan p{white-space:pre-line}
 footer{text-align:center;font-size:.8rem;padding:16px}
+
+#auth{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:16px;background:linear-gradient(135deg,#171042,#5b3fd6,#171042);background-size:300% 300%;animation:sky 12s ease infinite}
+.card{position:relative;width:min(380px,100%);text-align:center;background:#fff;border-radius:24px;padding:24px;box-shadow:0 30px 60px #0006;animation:rise .8s ease both}
+.card h1{color:#5b3fd6;font-size:2.4rem}
+.card form{box-shadow:none;padding:0;margin:0}
+.genie{font-size:4rem;animation:bob 3s ease-in-out infinite}
+.float span{position:fixed;bottom:-60px;font-size:2.4rem;animation:up 11s linear infinite}
+.float span:nth-child(1){left:6%}.float span:nth-child(2){left:18%;animation-delay:3s}
+.float span:nth-child(3){left:30%;animation-delay:6s}.float span:nth-child(4){left:44%;animation-delay:1s}
+.float span:nth-child(5){left:58%;animation-delay:8s}.float span:nth-child(6){left:70%;animation-delay:4s}
+.float span:nth-child(7){left:82%;animation-delay:2s}.float span:nth-child(8){left:92%;animation-delay:7s}
+@keyframes up{to{transform:translateY(-115vh) rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes sky{50%{background-position:100% 100%}}
+@media (prefers-reduced-motion:reduce){#auth,#auth *{animation:none!important}.float{display:none}}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#171042;color:#ffc233}
+#status{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:10;background:#ffc233;padding:6px 16px;border-radius:99px;max-width:92%}
+#status:empty{display:none}
+dialog{border:0;border-radius:20px;width:min(420px,92%)}
+dialog::backdrop{background:#171042aa}
+#logo{cursor:pointer}

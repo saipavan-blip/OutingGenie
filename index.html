@@ -8,8 +8,25 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>OutingGenie</h1><p id="status" role="status">Loading...</p>
-<button id="login" type="button">Sign in with Google</button></header>
+<div id="auth">
+  <div class="float" aria-hidden="true"><span>📍</span><span>🍔</span><span>🎬</span><span>🛕</span><span>🌳</span><span>☕</span><span>🛺</span><span>🏞️</span></div>
+  <div class="card">
+    <div class="genie" aria-hidden="true">🧞</div>
+    <h1>OutingGenie</h1><p>Your group's wish, planned.</p>
+    <form id="authform">
+      <input id="uname" placeholder="Your name (for sign up)">
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="pass" type="password" placeholder="Password (6+ characters)" minlength="6" required>
+      <button value="in">Sign in</button><button value="up">Create account</button>
+    </form>
+    <button id="login" type="button">Continue with Google</button>
+  </div>
+</div>
+<nav hidden><b id="logo" title="Home" role="button" tabindex="0">🧞 OutingGenie</b><span>
+  <button id="home" type="button">Home</button><button id="current" type="button">Current plan</button>
+  <button id="histbtn" type="button">History</button><button id="logout" type="button">Log out</button></span></nav>
+<p id="status" role="status"></p>
+<dialog id="popup"><h2>Current plans</h2><div id="active"></div><form method="dialog"><button>Close</button></form></dialog>
 <main>
   <div id="lobby" hidden>
     <section><h2>Create group</h2>
@@ -21,6 +38,7 @@
       <button id="join">Join</button></section>
     <section><h2>My groups</h2><div id="mine"></div></section>
   </div>
+  <section id="history" hidden><h2>History</h2><button id="clear" type="button">Clear history</button><div id="past"></div></section>
   <div id="room" hidden>
     <section><h2 id="title"></h2><p id="timer"></p>
       <button id="whatsapp">Invite on WhatsApp</button></section>
@@ -39,7 +57,7 @@
       <div id="map"></div><p id="picked"></p>
       <button id="suggest">Make 3 plans now</button></section>
     <section><h2>Plans</h2><div id="plans">Plans appear after the joining time ends.</div></section>
-    <section id="final" hidden><h2>Final plan</h2><p id="finaltext"></p>
+    <section id="final" hidden><h2>Final plan</h2><p id="finaltext"></p><div id="stars"></div>
       <button id="sharefinal">Share on WhatsApp</button>
       <button id="mail">Email members</button>
       <button id="download">Save to device</button></section>

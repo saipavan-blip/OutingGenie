@@ -1,6 +1,6 @@
 import { CATEGORIES, getPlaces } from "./api.js";
 import { recommend, groupContext, VEHICLES } from "./rl.js";
-import { login, onUser, read, write, list, watch, getStats, feedback } from "./db.js";
+import { login, onUser, read, write, list, watch, getStats, feedback, signIn, signUp, logout, getRating, remove } from "./db.js";
 import { GEOAPIFY_KEY } from "./config.js";
 
 const $ = id => document.getElementById(id);
@@ -20,18 +20,97 @@ for (const v of [...Object.keys(VEHICLES), "Other"]) $("vehicle").append(el("opt
 $("vehicle").onchange = () => $("ownvehicle").hidden = $("vehicle").value !== "Other";
 
 $("login").onclick = () => login().catch(e => say(e.message));
+$("authform").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    if (e.submitter.value === "up") {
+      const name = $("uname").value.trim();
+      if (!name) return say("Enter your name to sign up");
+      await signUp(name, $("email").value, $("pass").value);
+      location.reload();
+    } else await signIn($("email").value, $("pass").value);
+  } catch (err) { say(err.message); }
+};
 onUser(async u => {
-  if (!u || u.isAnonymous) return say("Sign in to continue");
+  if (!u || u.isAnonymous || !u.displayName) return;
   user = u;
-  $("login").hidden = true;
+  $("auth").hidden = true;
+  document.querySelector("nav").hidden = false;
   say("Hello " + u.displayName);
   const code = new URLSearchParams(location.search).get("g");
   if (code) return enter(code);
   $("lobby").hidden = false;
-  const mine = await list("users", u.uid, "groups");
-  $("mine").replaceChildren(...mine.filter(g => Date.now() < g.expires)
-    .map(g => btn(`${g.name} (${g.code})`, () => enter(g.code))));
+  showCurrent();
 });
+
+const myGroups = () => list("users", user.uid, "groups");
+const open_ = code => location.href = "?g=" + code;
+async function showCurrent() {
+  const active = (await myGroups()).filter(g => Date.now() < g.expires);
+  const cards = await Promise.all(active.map(async g => {
+    const [info, people] = await Promise.all([read("groups", g.code), list("groups", g.code, "members")]);
+    const mine = await read("groups", g.code, "members", user.uid);
+    const min = Math.ceil((info.deadline - Date.now()) / 60000);
+    const div = el("div");
+    div.className = "plan";
+    div.append(el("h3", g.name), el("p", `${people.length} members joined\n` +
+      (min > 0 ? `${Math.floor(min / 60)}h ${min % 60}m left to join` : "Joining closed") +
+      `\nYour choice: ${mine?.interests?.join(", ") || "not saved yet"}`),
+      btn("Open", () => open_(g.code)),
+      btn("Delete", () => deletePlan(g.code, info)));
+    return div;
+  }));
+  $("active").replaceChildren(...(cards.length ? cards : [el("p", "No current plans. Create or join a group.")]));
+  if (!$("popup").open) $("popup").showModal();
+}
+async function showHistory() {
+  $("lobby").hidden = $("room").hidden = true;
+  $("history").hidden = false;
+  const cards = await Promise.all((await myGroups()).filter(g => !g.hidden).map(async g => {
+    const info = await read("groups", g.code);
+    const div = el("div");
+    div.className = "plan";
+    div.append(el("h3", g.name), el("p", info?.final || "No final plan"));
+    if (info?.finalName) div.append(starRow(info));
+    return div;
+  }));
+  $("past").replaceChildren(...(cards.length ? cards : [el("p", "Nothing yet.")]));
+}
+function starRow(info) {
+  const row = el("div", "Rate after visiting: ");
+  row.append(...[1, 2, 3, 4, 5].map(n => btn(n + "★", async () => {
+    const path = ["ratings", encodeURIComponent(info.finalName), "users", user.uid];
+    const before = await read(...path);
+    await write({ stars: n }, ...path);
+    if (!before) await feedback(info.finalKey, n >= 4); // reward for the RL model
+    say("Thanks for rating");
+  })));
+  return row;
+}
+async function deletePlan(code, info) {
+  const owner = info.owner === user.uid;
+  if (!confirm(owner ? "Delete this group for everyone?" : "Remove this group from your list?")) return;
+  try {
+    if (owner) await write({ expires: 0, deadline: 0 }, "groups", code); // closes the group
+    await remove("users", user.uid, "groups", code);
+    if (code === gid) location.href = location.pathname;
+    else await showCurrent();
+  } catch (e) { say(e.message); }
+}
+$("clear").onclick = async () => {
+  if (!confirm("Clear your history?")) return;
+  // hidden only from history, running groups stay in Current plan
+  await Promise.all((await myGroups()).map(g =>
+    write({ hidden: true }, "users", user.uid, "groups", g.code)));
+  await showHistory();
+};
+$("logo").onclick = $("logo").onkeydown = e => {
+  if (!e.key || e.key === "Enter") location.href = location.pathname;
+};
+$("home").onclick = () => location.href = location.pathname;
+$("current").onclick = showCurrent;
+$("histbtn").onclick = showHistory;
+$("logout").onclick = async () => { await logout(); location.href = location.pathname; };
 
 $("create").onclick = async () => {
   const name = $("gname").value.trim();
@@ -105,6 +184,7 @@ function render() {
   $("suggest").hidden = !!group.final;
   $("final").hidden = !group.final;
   $("finaltext").textContent = group.final || "";
+  $("stars").replaceChildren(...(group.finalName ? [starRow(group)] : []));
 }
 
 $("form").onsubmit = async e => {
@@ -150,10 +230,10 @@ async function generate() {
       ...wanted.filter(w => !CATEGORIES[w]).map(w => searchPlaces(w, start))
     ])).flat();
     const rejected = group.rejected || [];
-    const found = await recommend(places, people, start, getStats, rejected);
+    const found = await recommend(places, people, start, getStats, rejected, getRating);
     if (!found.length) return say("Nothing new fits. Try another meeting point.");
     const plans = found.map(p => ({ name: p.name, key: p.key,
-      text: `${p.category}, about ₹${p.total} per person\n${g.from} to ${g.to}\n` +
+      text: `${p.rating.n ? `⭐ ${p.rating.avg.toFixed(1)} (${p.rating.n} reviews)` : "No reviews yet"}\n${p.category}, about ₹${p.total} per person\n${g.from} to ${g.to}\n` +
         `Meet at ${start.label}\n${g.vehicle}, about ${p.travel} min\n` +
         `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` }));
     for (const old of group.plans || []) await feedback(old.key, false);
@@ -167,7 +247,8 @@ $("suggest").onclick = generate;
 
 async function finalise(i) {
   await Promise.all(group.plans.map((p, k) => feedback(p.key, k === i)));
-  await write({ final: `${group.plans[i].name}\n${group.plans[i].text}` }, "groups", gid);
+  await write({ final: `${group.plans[i].name}\n${group.plans[i].text}`,
+    finalName: group.plans[i].name, finalKey: group.plans[i].key }, "groups", gid);
 }
 
 function makeMap() {
